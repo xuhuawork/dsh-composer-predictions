@@ -109,6 +109,18 @@ test("extractRecentConversation marks session ineligible when last visible messa
   assert.equal(extracted.eligible, false);
 });
 
+test("extractRecentConversation keeps Chinese language when latest user message is punctuation like '?'", () => {
+  const session = makeFakeSession([
+    { seq: 0, type: "user/message", data: { source: { kind: "user" }, content: [{ type: "text", text: "安装 DeepSeek market." }] } },
+    { seq: 1, type: "assistant/message", data: { message: { content: [{ type: "text", text: "好的，已完成安装。" }] } } },
+    { seq: 2, type: "user/message", data: { source: { kind: "user" }, content: [{ type: "text", text: "?" }] } },
+    { seq: 3, type: "assistant/message", data: { message: { content: [{ type: "text", text: "是的，这就是 DSH 官方插件市场。" }] } } },
+  ]);
+  const extracted = extractRecentConversation(session);
+  assert.equal(extracted.eligible, true);
+  assert.equal(extracted.language, "zh");
+});
+
 test("buildPredictionPrompt embeds avoid_repeating_labels when refreshing", () => {
   const { system, userInput } = buildPredictionPrompt(
     [
