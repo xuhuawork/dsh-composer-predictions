@@ -6,11 +6,18 @@
 > Built as the DeepSeek Harness counterpart to **Shen Xuhua's Hermes Composer Predictions** (merged into the official Hermes Plugin Catalog, `PR #157436`). Inherits the same `I✦` visual grammar, four-intent prompt choreography (`ask` / `refine` / `action` / `verify`), and **0-byte Prompt Cache drift** sidecar discipline—rebuilt cleanly on Cordis and Typert RPC.  
 > 沿用沈序桦在 Hermes 官方目录插件中确立的统一 `I✦` 视觉符号语言、四维意图提示词工程（追问 / 精修 / 执行 / 验证）与 **0B 主会话缓存零损耗**旁路架构，基于 DeepSeek Harness 原生 Cordis 与 Typert RPC 体系重构落地。
 
-![DeepSeek Harness Composer Predictions bar above the composer (Dark)](./docs/screenshots/composer-predictions.png)
-![DeepSeek Harness Composer Predictions bar above the composer (Light / 中文)](./docs/screenshots/composer-predictions-light.png)
+![DeepSeek Harness Composer Predictions interactive demo (shimmer → hover tooltip → click-to-draft → 5s overwrite guard → refresh)](./docs/demo/composer-predictions.gif)
 
 > **4 intent pill chips · Frameless native 60fps motion · Editable draft only (never auto-sends) · 5s overwrite lock · 0B prompt-cache drift · Cold+Hot sessions · Zero external runtime deps**  
 > **4 枚全圆角意图胶囊 · 无框原生 60fps 流畅动效 · 仅填可编辑草稿（绝不自动发送）· 5 秒防误覆盖锁 · 0B 主会话缓存损耗 · 支持冷/热会话 · 零外部运行时依赖**
+
+<details>
+<summary>Static Dark & Light theme screenshots · 暗色 / 亮色静态高清预览</summary>
+
+![DeepSeek Harness Composer Predictions bar above the composer (Dark)](./docs/screenshots/composer-predictions.png)
+![DeepSeek Harness Composer Predictions bar above the composer (Light / 中文)](./docs/screenshots/composer-predictions-light.png)
+
+</details>
 
 ---
 

@@ -4,8 +4,15 @@
 >
 > 完整延续同一套 `I✦` 视觉符号体系、四维意图提示词工程（追问 / 精修 / 执行 / 验证）与 `0B` 主会话缓存零损耗旁路范式：每轮回复落定后即刻给出最多 4 枚无截断短标签，悬停预览完整提示词，点击仅写入可编辑草稿，绝不自动抢发。
 
+![DeepSeek Harness Composer Predictions 实机功能动态演示（流光加载 → 悬停全文 → 点击填草稿 → 5 秒防误覆盖 → 换一组）](./docs/demo/composer-predictions.gif)
+
+<details>
+<summary>查看亮色 / 暗色静态高清截图</summary>
+
 ![DeepSeek Harness Composer Predictions 亮色界面效果（中文）](./docs/screenshots/composer-predictions-light.png)
 ![DeepSeek Harness Composer Predictions 暗色界面效果（English）](./docs/screenshots/composer-predictions.png)
+
+</details>
 
 ## 快速安装
 
