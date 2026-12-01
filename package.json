@@ -6,6 +6,10 @@
   "type": "module",
   "license": "MIT",
   "author": "xuhuawork",
+  "homepage": "https://github.com/xuhuawork/dsh-composer-predictions#readme",
+  "bugs": {
+    "url": "https://github.com/xuhuawork/dsh-composer-predictions/issues"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/xuhuawork/dsh-composer-predictions"

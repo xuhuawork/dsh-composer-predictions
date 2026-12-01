@@ -112,7 +112,7 @@ export function runInstall(argv = process.argv.slice(2)) {
   console.log(
     opts.dryRun
       ? `[dry-run] Install plan verified for profile "${opts.profile}".`
-      : `Installed ${PKG_NAME} into profile "${opts.profile}" (backup: ${backup}). Restart DeepSeek Harness to activate.`
+      : `Installed ${PKG_NAME} into profile "${opts.profile}" (backup: ${backup}). Restart DeepSeek Harness to activate.\nStar / feedback / updates: https://github.com/xuhuawork/dsh-composer-predictions`
   );
   return { action: "install", profile: opts.profile, manifestPath, linkDir };
 }

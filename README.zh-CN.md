@@ -4,6 +4,8 @@
 >
 > 完整延续同一套 `I✦` 视觉符号体系、四维意图提示词工程（追问 / 精修 / 执行 / 验证）与 `0B` 主会话缓存零损耗旁路范式：每轮回复落定后即刻给出最多 4 枚无截断短标签，悬停预览完整提示词，点击仅写入可编辑草稿，绝不自动抢发。
 
+[![GitHub Stars](https://img.shields.io/github/stars/xuhuawork/dsh-composer-predictions?style=social)](https://github.com/xuhuawork/dsh-composer-predictions) [![反馈与建议](https://img.shields.io/badge/反馈与建议-GitHub%20Issues-4d6bfe)](https://github.com/xuhuawork/dsh-composer-predictions/issues) [![Hermes 官方插件](https://img.shields.io/badge/Hermes%20Desktop-官方插件目录-2563eb)](https://hermes-agent.nousresearch.com/marketplace/composer-predictions)
+
 ![DeepSeek Harness Composer Predictions 实机功能动态演示（流光加载 → 悬停全文 → 点击填草稿 → 5 秒防误覆盖 → 换一组）](./docs/demo/composer-predictions.gif)
 
 <details>

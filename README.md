@@ -6,6 +6,8 @@
 > Built as the DeepSeek Harness counterpart to **Shen Xuhua's Hermes Composer Predictions** (merged into the official Hermes Plugin Catalog, `PR #157436`). Inherits the same `I✦` visual grammar, four-intent prompt choreography (`ask` / `refine` / `action` / `verify`), and **0-byte Prompt Cache drift** sidecar discipline—rebuilt cleanly on Cordis and Typert RPC.  
 > 沿用沈序桦在 Hermes 官方目录插件中确立的统一 `I✦` 视觉符号语言、四维意图提示词工程（追问 / 精修 / 执行 / 验证）与 **0B 主会话缓存零损耗**旁路架构，基于 DeepSeek Harness 原生 Cordis 与 Typert RPC 体系重构落地。
 
+[![GitHub Stars](https://img.shields.io/github/stars/xuhuawork/dsh-composer-predictions?style=social)](https://github.com/xuhuawork/dsh-composer-predictions) [![Feedback & Issues](https://img.shields.io/badge/Feedback-GitHub%20Issues-4d6bfe)](https://github.com/xuhuawork/dsh-composer-predictions/issues) [![Hermes Official Plugin](https://img.shields.io/badge/Hermes%20Desktop-Official%20Catalog-2563eb)](https://hermes-agent.nousresearch.com/marketplace/composer-predictions)
+
 ![DeepSeek Harness Composer Predictions interactive demo (shimmer → hover tooltip → click-to-draft → 5s overwrite guard → refresh)](./docs/demo/composer-predictions.gif)
 
 > **4 intent pill chips · Frameless native 60fps motion · Editable draft only (never auto-sends) · 5s overwrite lock · 0B prompt-cache drift · Cold+Hot sessions · Zero external runtime deps**  
