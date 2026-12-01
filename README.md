@@ -54,7 +54,8 @@ node scripts/install.mjs --profile desktop --uninstall
 - **Automatic language matching & zero-flicker refresh (`语言自动跟随 & 换一组零闪烁`)**  
   Language strictly follows your latest human message (Chinese or English). Clicking **↻ New suggestions / ↻ 换一组** keeps previous chips visible while fetching and swaps cleanly (`60ms` / `80ms`, skipped under `prefers-reduced-motion`). Revisiting an unchanged turn reuses the validated in-memory cache with zero extra LLM calls.
 - **Keyboard shortcuts (`纯键盘快捷键`)**  
-  Press **`Option+1`..`Option+4`** (macOS) / **`Alt+1`..`Alt+4`** (Windows/Linux) to insert the corresponding chip into the composer (still protected by the 5s overwrite guard, never auto-sends), and **`Option+R` / `Alt+R`** to refresh suggestions hands-free.
+  - **Empty composer (`Tab` / `←` / `→` / `Esc`)**: matches Hermes Desktop's keyboard flow — press **`Tab`** or **`←`** to cycle suggestions with live full-prompt preview, **`→`** to accept into the editable draft (never auto-sends), and **`Esc`** to dismiss. Never intercepts `Shift+Tab`, IME composition, non-empty drafts, or slash/mention menus.
+  - **Direct jump (`Option/Alt + 1..4` & `Option/Alt + R`)**: insert any suggestion immediately (protected by the 5s overwrite guard), or refresh suggestions hands-free.
 - **Dedicated fast-model routing (`独立轻量小模型路由`)**  
   When your main conversation uses a slower flagship model, optionally pin a fast sidecar route in your profile `cordis.patch.yml` (or DSH plugin config):
   ```yaml

@@ -197,6 +197,34 @@ test("resolveShortcutAction maps Alt/Option+1..4 and Alt/Option+R cleanly withou
   assert.equal(resolveShortcutAction({ altKey: false, code: "Digit1" }, 4), null);
 });
 
+test("resolveShortcutAction supports Hermes-aligned Tab / ArrowLeft / ArrowRight / Escape on empty composer only", () => {
+  const emptyNav = { draftEmpty: true, inComposerOrStrip: true, menuOpen: false, selectedIdx: -1 };
+  // Tab cycles forward 0 -> 1 -> 2 -> 3 -> 0
+  assert.deepEqual(resolveShortcutAction({ key: "Tab", code: "Tab" }, 4, emptyNav), { type: "highlight", index: 0 });
+  assert.deepEqual(resolveShortcutAction({ key: "Tab", code: "Tab" }, 4, { ...emptyNav, selectedIdx: 0 }), { type: "highlight", index: 1 });
+  assert.deepEqual(resolveShortcutAction({ key: "Tab", code: "Tab" }, 4, { ...emptyNav, selectedIdx: 3 }), { type: "highlight", index: 0 });
+
+  // ArrowLeft cycles backward -1 -> 3 -> 2 -> 0 -> 3
+  assert.deepEqual(resolveShortcutAction({ key: "ArrowLeft", code: "ArrowLeft" }, 4, emptyNav), { type: "highlight", index: 3 });
+  assert.deepEqual(resolveShortcutAction({ key: "ArrowLeft", code: "ArrowLeft" }, 4, { ...emptyNav, selectedIdx: 2 }), { type: "highlight", index: 1 });
+  assert.deepEqual(resolveShortcutAction({ key: "ArrowLeft", code: "ArrowLeft" }, 4, { ...emptyNav, selectedIdx: 0 }), { type: "highlight", index: 3 });
+
+  // ArrowRight accepts active chip (or chip 0 if none highlighted yet)
+  assert.deepEqual(resolveShortcutAction({ key: "ArrowRight", code: "ArrowRight" }, 4, emptyNav), { type: "accept", index: 0 });
+  assert.deepEqual(resolveShortcutAction({ key: "ArrowRight", code: "ArrowRight" }, 4, { ...emptyNav, selectedIdx: 2 }), { type: "accept", index: 2 });
+
+  // Escape dismisses active highlight only
+  assert.equal(resolveShortcutAction({ key: "Escape", code: "Escape" }, 4, emptyNav), null);
+  assert.deepEqual(resolveShortcutAction({ key: "Escape", code: "Escape" }, 4, { ...emptyNav, selectedIdx: 1 }), { type: "dismiss" });
+
+  // Safety guards: never intercept Shift+Tab, non-empty draft, IME composing, unfocused composer, or open slash/mention menu
+  assert.equal(resolveShortcutAction({ key: "Tab", code: "Tab", shiftKey: true }, 4, emptyNav), null);
+  assert.equal(resolveShortcutAction({ key: "ArrowRight", code: "ArrowRight" }, 4, { ...emptyNav, draftEmpty: false }), null);
+  assert.equal(resolveShortcutAction({ key: "Tab", code: "Tab", isComposing: true }, 4, emptyNav), null);
+  assert.equal(resolveShortcutAction({ key: "Tab", code: "Tab" }, 4, { ...emptyNav, menuOpen: true }), null);
+  assert.equal(resolveShortcutAction({ key: "Tab", code: "Tab" }, 4, { ...emptyNav, inComposerOrStrip: false }), null);
+});
+
 test("buildCandidateRoutes prioritizes explicit fast-model override, then session route, then host default deduplicated", () => {
   const routes = buildCandidateRoutes({
     configProvider: "deepseek-account",
