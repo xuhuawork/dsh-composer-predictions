@@ -1,9 +1,10 @@
 # dsh-composer-predictions · DeepSeek Harness 输入预测插件
 
-**Context-aware next-step prompt suggestions for DeepSeek Harness Desktop & Web. Click to edit, never auto-send.**  
-**为 DeepSeek Harness（Desktop / Web）打造的下一步输入预测插件：短标签选方向、悬停看全文、点击仅填草稿且绝不自动发送。**
+**Architected from Shen Xuhua's official [Hermes Composer Predictions](https://github.com/xuhuawork/hermes-composer-predictions) prompt-prediction engine — natively re-engineered for DeepSeek Harness Desktop & Web.**  
+**源自沈序桦（Shen Xuhua）研发并合入 Hermes 官方目录的 [Hermes Composer Predictions](https://github.com/xuhuawork/hermes-composer-predictions) 提示词预测架构，面向 DeepSeek Harness 双端微内核深度重构的原生二次开发插件。**
 
-> Sister plugin to [**Hermes Composer Predictions**](https://github.com/xuhuawork/hermes-composer-predictions) (Official Hermes Catalog) — sharing the same unified `I✦` interaction language and zero-cache-drift architecture.
+> Built as the DeepSeek Harness counterpart to **Shen Xuhua's Hermes Composer Predictions** (merged into the official Hermes Plugin Catalog, `PR #157436`). Inherits the same `I✦` visual grammar, four-intent prompt choreography (`ask` / `refine` / `action` / `verify`), and **0-byte Prompt Cache drift** sidecar discipline—rebuilt cleanly on Cordis and Typert RPC.  
+> 沿用沈序桦在 Hermes 官方目录插件中确立的统一 `I✦` 视觉符号语言、四维意图提示词工程（追问 / 精修 / 执行 / 验证）与 **0B 主会话缓存零损耗**旁路架构，基于 DeepSeek Harness 原生 Cordis 与 Typert RPC 体系重构落地。
 
 ![DeepSeek Harness Composer Predictions bar above the composer](./docs/screenshots/composer-predictions.png)
 

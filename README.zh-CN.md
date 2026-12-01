@@ -1,6 +1,8 @@
 # dsh-composer-predictions（DeepSeek Harness 输入预测插件）
 
-> 为 **DeepSeek Harness（Desktop / Web）** 打造的原生 Cordis 双端插件（与官方目录插件 [**Hermes Composer Predictions**](https://github.com/xuhuawork/hermes-composer-predictions) 同源设计、统一 `I✦` 图标与交互语言）：每轮回复结束后提供最多 4 枚意图短标签，悬停查看完整提示词，点击仅填入可编辑草稿，绝不自动发送。
+> **源自沈序桦（Shen Xuhua）研发并合入 Hermes 官方插件目录的 [Hermes Composer Predictions](https://github.com/xuhuawork/hermes-composer-predictions) 提示词预测架构，面向 DeepSeek Harness（Desktop / Web）底层双端重构的原生二次开发版本。**
+>
+> 完整延续同一套 `I✦` 视觉符号体系、四维意图提示词工程（追问 / 精修 / 执行 / 验证）与 `0B` 主会话缓存零损耗旁路范式：每轮回复落定后即刻给出最多 4 枚无截断短标签，悬停预览完整提示词，点击仅写入可编辑草稿，绝不自动抢发。
 
 ![DeepSeek Harness Composer Predictions 输入框上方预测条](./docs/screenshots/composer-predictions.png)
 
