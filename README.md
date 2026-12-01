@@ -16,7 +16,10 @@
 ## Quick Install · 快速安装
 
 ```sh
-# Dry-run check (touches nothing)
+git clone https://github.com/xuhuawork/dsh-composer-predictions.git
+cd dsh-composer-predictions
+
+# Optional dry-run check (touches nothing)
 node scripts/install.mjs --profile desktop --dry-run
 
 # Install into DeepSeek Harness Desktop profile (creates automatic timestamped backup)

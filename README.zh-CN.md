@@ -9,7 +9,10 @@
 ## 快速安装
 
 ```sh
-# 预演检查（不改动任何文件）
+git clone https://github.com/xuhuawork/dsh-composer-predictions.git
+cd dsh-composer-predictions
+
+# 可选：预演检查（不改动任何文件）
 node scripts/install.mjs --profile desktop --dry-run
 
 # 安装到 DeepSeek Harness Desktop（自动备份原 package.json）
