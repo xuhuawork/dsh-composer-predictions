@@ -1,0 +1,36 @@
+# dsh-composer-predictions（DeepSeek Harness 输入预测插件）
+
+> 为 **DeepSeek Harness（Desktop / Web）** 打造的原生 Cordis 双端插件：每轮回复结束后提供最多 4 枚意图短标签，悬停查看完整提示词，点击仅填入可编辑草稿，绝不自动发送。
+
+## 快速安装
+
+```sh
+# 预演检查（不改动任何文件）
+node scripts/install.mjs --profile desktop --dry-run
+
+# 安装到 DeepSeek Harness Desktop（自动备份原 package.json）
+node scripts/install.mjs --profile desktop
+
+# 随时干净卸载
+node scripts/install.mjs --profile desktop --uninstall
+```
+
+> 同样支持任意 `dsh` 自定义 Web Profile（`--profile <name>`）。全程不修改 `DeepSeek Harness.app` 或 `app.asar`，安装或卸载后重启 DeepSeek Harness 即可生效。
+
+## 核心工程保证
+
+- **零自动发送**：仅通过 `inputActions.setDraft(...)` 写入可编辑草稿，绝不调用 `submit()`。
+- **5 秒防误覆盖锁**：输入框已有不同未发草稿时，首次点击拦截提示，5 秒内再点同一张芯片才执行替换。
+- **0B 主会话缓存损耗**：服务端只读提取最近最多 **6 条非空可见问答**（上限 `12,000` 字符），经宿主 `ctx.llm.prepareCall` 发起单次无状态请求（优先最低推理强度以缩短延迟），绝不调用 `session.append(...)`，不发送思考链（reasoning）、工具调用与系统提示词。
+- **语言自动跟随 & 换一组零闪烁**：自动跟随你最近一条中文/英文消息，点击「↻ 换一组」平滑替换且自动避开已展示标签；回到未变动旧会话直接复用缓存，零重复调用。
+- **随时暂停**：点击左侧 `I✦` 开关可随时关闭预测，关闭后零请求。
+
+## 本地验证
+
+```sh
+npm run check
+```
+
+## 许可证
+
+MIT。

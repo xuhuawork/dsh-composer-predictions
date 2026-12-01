@@ -1,0 +1,8 @@
+- insert:
+    - id: composer-predictions
+      name: "dsh-composer-predictions"
+      config:
+        maxMessages: 6
+        maxInputChars: 12000
+        maxOutputTokens: 512
+        timeoutMs: 30000
