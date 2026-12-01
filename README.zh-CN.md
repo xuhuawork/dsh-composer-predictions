@@ -4,7 +4,8 @@
 >
 > 完整延续同一套 `I✦` 视觉符号体系、四维意图提示词工程（追问 / 精修 / 执行 / 验证）与 `0B` 主会话缓存零损耗旁路范式：每轮回复落定后即刻给出最多 4 枚无截断短标签，悬停预览完整提示词，点击仅写入可编辑草稿，绝不自动抢发。
 
-![DeepSeek Harness Composer Predictions 输入框上方预测条](./docs/screenshots/composer-predictions.png)
+![DeepSeek Harness Composer Predictions 亮色界面效果（中文）](./docs/screenshots/composer-predictions-light.png)
+![DeepSeek Harness Composer Predictions 暗色界面效果（English）](./docs/screenshots/composer-predictions.png)
 
 ## 快速安装
 
@@ -32,7 +33,7 @@ node scripts/install.mjs --profile desktop --uninstall
 - **语言自动跟随 & 换一组零闪烁**：自动跟随你最近一条中文/英文消息，点击「↻ 换一组」平滑替换且自动避开已展示标签；回到未变动旧会话直接复用缓存，零重复调用。
 - **纯键盘快捷键**：`Option + 1~4`（Windows/Linux 为 `Alt + 1~4`）直接将对应建议填入输入框（同样受 5 秒防误覆盖锁保护、绝不自动发送），`Option + R` / `Alt + R` 一键换一组。
 - **独立轻量小模型路由**：主对话开着较慢/较贵的旗舰模型时，可在插件配置或 `cordis.patch.yml` 中单独指定 `provider` 与 `model`（例如 `deepseek-account` / `deepseek-flash`）专跑旁路预测，省钱又秒出。
-- **随时暂停**：点击左侧 `I✦` 开关可随时关闭预测，关闭后零请求。
+- **无框原生胶囊 UI 与 60fps 丝滑微动效**：自动适配 DeepSeek Harness 亮/暗双主题，冷加载采用等高流光骨架胶囊零跳动过渡；点击左侧无框 `I✦` 开关随时暂停（零请求），再次点开立即级联恢复本轮已生成建议，绝不卡顿或消失。
 
 ## 本地验证
 
