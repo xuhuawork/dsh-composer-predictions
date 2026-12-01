@@ -1,7 +1,7 @@
 {
   "name": "dsh-composer-predictions",
-  "version": "0.1.0",
-  "description": "Context-aware next-step prompt suggestions for DeepSeek Harness. Click to edit, never auto-send.",
+  "version": "0.2.0",
+  "description": "Re-engineered for DeepSeek Harness from Shen Xuhua's official Hermes Composer Predictions engine. Zero cache drift, click to edit, never auto-send.",
   "icon": "./icon.svg",
   "type": "module",
   "license": "MIT",
@@ -25,6 +25,8 @@
   },
   "files": [
     "icon.svg",
+    "assets/",
+    "docs/",
     "cordis.patch.yml",
     "lib/",
     "scripts/",

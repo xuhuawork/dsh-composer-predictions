@@ -40,6 +40,16 @@ node scripts/install.mjs --profile desktop --uninstall
   The host Cordis service (`ComposerPredictionsService`) reads at most the latest **6 nonempty visible user/assistant messages** (`12,000` char cap) strictly read-only, runs a single stateless `ctx.llm.prepareCall(...)` at the model's fastest reasoning effort, and **never calls `session.append(...)`**. Hidden reasoning/CoT blocks, tool calls, and system/developer prompts are never sent.
 - **Automatic language matching & zero-flicker refresh (`语言自动跟随 & 换一组零闪烁`)**  
   Language strictly follows your latest human message (Chinese or English). Clicking **↻ New suggestions / ↻ 换一组** keeps previous chips visible while fetching and swaps cleanly (`60ms` / `80ms`, skipped under `prefers-reduced-motion`). Revisiting an unchanged turn reuses the validated in-memory cache with zero extra LLM calls.
+- **Keyboard shortcuts (`纯键盘快捷键`)**  
+  Press **`Option+1`..`Option+4`** (macOS) / **`Alt+1`..`Alt+4`** (Windows/Linux) to insert the corresponding chip into the composer (still protected by the 5s overwrite guard, never auto-sends), and **`Option+R` / `Alt+R`** to refresh suggestions hands-free.
+- **Dedicated fast-model routing (`独立轻量小模型路由`)**  
+  When your main conversation uses a slower flagship model, optionally pin a fast sidecar route in your profile `cordis.patch.yml` (or DSH plugin config):
+  ```yaml
+  - id: composer-predictions
+    config:
+      provider: deepseek-account
+      model: deepseek-flash
+  ```
 - **One-click pause (`I✦` 随时开关)**  
   Click `I✦` on the left of the strip to pause predictions anytime (persisted in `localStorage`; zero requests while paused).
 

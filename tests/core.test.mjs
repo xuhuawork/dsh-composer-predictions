@@ -7,6 +7,8 @@ import {
   buildPredictionPrompt,
   parsePredictionResponse,
   evaluateDraftClick,
+  resolveShortcutAction,
+  buildCandidateRoutes,
 } from "../lib/core.js";
 
 function makeFakeSession(events) {
@@ -184,4 +186,26 @@ test("evaluateDraftClick enforces 5s two-click overwrite guard on different non-
   // Click on SAME chip AFTER 5s expiry -> re-arms
   const r6 = evaluateDraftClick({ currentDraft: "My half-written thought", targetId: 1, targetPrompt: "Compare rollback risk", armed: r3.armed, now: 6500 });
   assert.equal(r6.action, "confirm");
+});
+
+test("resolveShortcutAction maps Alt/Option+1..4 and Alt/Option+R cleanly without interfering with other modifiers", () => {
+  assert.deepEqual(resolveShortcutAction({ altKey: true, code: "Digit1" }, 4), { type: "select", index: 0 });
+  assert.deepEqual(resolveShortcutAction({ altKey: true, code: "Digit4" }, 4), { type: "select", index: 3 });
+  assert.equal(resolveShortcutAction({ altKey: true, code: "Digit4" }, 2), null);
+  assert.deepEqual(resolveShortcutAction({ altKey: true, code: "KeyR" }, 2), { type: "refresh" });
+  assert.equal(resolveShortcutAction({ altKey: true, metaKey: true, code: "Digit1" }, 4), null);
+  assert.equal(resolveShortcutAction({ altKey: false, code: "Digit1" }, 4), null);
+});
+
+test("buildCandidateRoutes prioritizes explicit fast-model override, then session route, then host default deduplicated", () => {
+  const routes = buildCandidateRoutes({
+    configProvider: "deepseek-account",
+    configModel: "deepseek-flash",
+    sessionRoute: { provider: "custom-slow", model: "opus-5.5" },
+    defaultRoute: { provider: "deepseek-account", model: "deepseek-flash" },
+  });
+  assert.deepEqual(routes, [
+    { provider: "deepseek-account", model: "deepseek-flash" },
+    { provider: "custom-slow", model: "opus-5.5" },
+  ]);
 });
