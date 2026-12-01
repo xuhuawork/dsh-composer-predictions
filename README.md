@@ -3,8 +3,12 @@
 **Context-aware next-step prompt suggestions for DeepSeek Harness Desktop & Web. Click to edit, never auto-send.**  
 **为 DeepSeek Harness（Desktop / Web）打造的下一步输入预测插件：短标签选方向、悬停看全文、点击仅填草稿且绝不自动发送。**
 
-> **4 intent chips · Editable draft only (never auto-sends) · 5s overwrite lock · 0B prompt-cache drift · Zero external runtime deps**  
-> **4 枚意图短标签 · 仅填可编辑草稿（绝不自动发送）· 5 秒防误覆盖锁 · 0B 主会话缓存损耗 · 零外部运行时依赖**
+> Sister plugin to [**Hermes Composer Predictions**](https://github.com/xuhuawork/hermes-composer-predictions) (Official Hermes Catalog) — sharing the same unified `I✦` interaction language and zero-cache-drift architecture.
+
+![DeepSeek Harness Composer Predictions bar above the composer](./docs/screenshots/composer-predictions.png)
+
+> **4 intent chips · Editable draft only (never auto-sends) · 5s overwrite lock · 0B prompt-cache drift · Cold+Hot sessions · Zero external runtime deps**  
+> **4 枚意图短标签 · 仅填可编辑草稿（绝不自动发送）· 5 秒防误覆盖锁 · 0B 主会话缓存损耗 · 支持冷/热会话 · 零外部运行时依赖**
 
 ---
 
