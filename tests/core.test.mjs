@@ -159,6 +159,34 @@ test("parsePredictionResponse handles fenced JSON, trailing commas, deduplicatio
   assert.equal(parsed[3].label, "补跑压测验证");
 });
 
+test("parsePredictionResponse supports prompt-only WYSIWYG items without false prefix dedupe", () => {
+  const raw = JSON.stringify({
+    suggestions: [
+      {
+        intent: "verify",
+        prompt: "先帮我检查一下重试逻辑在超时场景下有没有并发竞争问题",
+      },
+      {
+        intent: "action",
+        prompt: "先帮我检查一下重试逻辑在超时场景下的日志脱敏是否完整",
+      },
+      {
+        intent: "ask",
+        text: "对比一下新旧队列回滚时的兼容性风险",
+      },
+    ],
+  });
+
+  const parsed = parsePredictionResponse(raw);
+  assert.equal(parsed.length, 3);
+  assert.equal(parsed[0].prompt, "先帮我检查一下重试逻辑在超时场景下有没有并发竞争问题");
+  assert.equal(parsed[1].prompt, "先帮我检查一下重试逻辑在超时场景下的日志脱敏是否完整");
+  assert.equal(parsed[2].prompt, "对比一下新旧队列回滚时的兼容性风险");
+  assert.ok(parsed[0].label.length > 0);
+  assert.ok(parsed[1].label.length > 0);
+  assert.ok(parsed[2].label.length > 0);
+});
+
 test("evaluateDraftClick enforces 5s two-click overwrite guard on different non-empty drafts", () => {
   // Empty draft -> immediate insert
   const r1 = evaluateDraftClick({ currentDraft: "", targetId: 0, targetPrompt: "Run soak test", armed: null, now: 1000 });
