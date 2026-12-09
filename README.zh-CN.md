@@ -21,10 +21,18 @@
 | 平台 | 仓库 | 当前版本 | 收录与适配状态 |
 | :--- | :--- | :--- | :--- |
 | **Hermes Desktop** | [`xuhuawork/hermes-composer-predictions`](https://github.com/xuhuawork/hermes-composer-predictions) | `v0.3.1` | Hermes 官方插件目录 · Awesome Hermes（EN & ZH） |
-| **DeepSeek Harness (DSH)**（本仓） | [`xuhuawork/dsh-composer-predictions`](https://github.com/xuhuawork/dsh-composer-predictions) | `v0.2.3` | Awesome DSH Plugin · DSH Hub 已验证 · dsh.so 低风险 |
+| **DeepSeek Harness (DSH)**（本仓） | [`xuhuawork/dsh-composer-predictions`](https://github.com/xuhuawork/dsh-composer-predictions) | `v0.2.4` | Awesome DSH Plugin · DSH Hub 已验证 · dsh.so 低风险 |
 | **OpenClaw（`2026.12.1`）** | [`xuhuawork/openclaw-composer-predictions`](https://github.com/xuhuawork/openclaw-composer-predictions) | `v0.1.4` | 原生 Control UI 替换插件 · 本地已验收通过 |
 
-## v0.2.3 更新亮点
+## v0.2.4 键盘更新
+
+![DSH 键盘演示：双 Tab 进入卡片、方向键选卡、Enter 只填草稿](./docs/demo/composer-predictions.gif)
+
+*在真实 DSH Web 界面录制的键盘开发预览，使用示例建议。*
+
+单按 `Tab` 不抢原生焦点；快速双按且焦点仍在同一空输入区时进入卡片。方向键只选卡，`Enter` 只填草稿，`Esc` 回输入框。手动编辑会重置覆盖确认。
+
+## v0.2.3 原有功能
 
 - **直出两行完整提示词卡片（所见即所得）：** 卡片直接展示 1–2 行完整可执行提示词（中文约 15–42 字 / 英文 8–22 词），一眼看清全文即可点选填入草稿，不再依赖短标签猜词；超两行或键盘导航时自动显示完整气泡。
 - **解析器升级：** 原生支持 `prompt`-only 响应结构，修复同前缀不同完整建议被误去重的问题。
@@ -54,8 +62,8 @@ node scripts/install.mjs --profile desktop --uninstall
 - **0B 主会话缓存损耗**：服务端只读提取最近最多 **6 条非空可见问答**（上限 `12,000` 字符），经宿主 `ctx.llm.prepareCall` 发起单次无状态请求（优先最低推理强度以缩短延迟），绝不调用 `session.append(...)`，不发送思考链（reasoning）、工具调用与系统提示词。
 - **语言自动跟随 & 换一组零闪烁**：自动跟随你最近一条中文/英文消息，点击「↻ 换一组」平滑替换且自动避开已展示建议；回到未变动旧会话直接复用缓存，零重复调用。
 - **纯键盘快捷键（对齐 Hermes 交互）**：
-  - **空输入框 `Tab` / `←` / `→` / `Esc`**：按 **`Tab`** 或 **`←`** 依次循环高亮建议并展开完整提示气泡，按 **`→`** 一键填入可编辑草稿（绝不自动发送），按 **`Esc`** 取消高亮。绝不抢占 `Shift+Tab`、输入法拼字、非空草稿光标移动或 `/` `@` 菜单。
-  - **直达快捷键**：`Option + 1~4`（Windows/Linux 为 `Alt + 1~4`）随时直达填入对应建议（受 5 秒防误覆盖锁保护），`Option + R` / `Alt + R` 一键换一组。
+  - **键盘选卡**：单按 `Tab` 保留原生焦点顺序；仅当焦点仍在同一个空输入区内，快速双按 `Tab` 才进入卡片。方向键选卡，`Enter` 只写可编辑草稿，`Esc` 回输入框。`Shift+Tab`、输入法、`/`、`@`、附件和引用优先交给宿主。
+  - **直达快捷键**：`Option + 1~4`（Windows/Linux 为 `Alt + 1~4`）焦点在输入区或卡片上时填入对应建议（受 5 秒防误覆盖锁保护），`Option + R` / `Alt + R` 一键换一组。
 - **独立轻量小模型路由**：主对话开着较慢/较贵的旗舰模型时，可在插件配置或 `cordis.patch.yml` 中单独指定 `provider` 与 `model`（例如 `deepseek-account` / `deepseek-flash`）专跑旁路预测，省钱又秒出。
 - **无框原生 UI 与 60fps 丝滑微动效**：自动适配 DeepSeek Harness 亮/暗双主题，冷加载采用等高流光骨架零跳动过渡；点击左侧无框 `I✦` 开关随时暂停（零请求），再次点开立即级联恢复本轮已生成建议。
 

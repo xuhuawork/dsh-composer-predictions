@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -216,41 +217,57 @@ test("evaluateDraftClick enforces 5s two-click overwrite guard on different non-
   assert.equal(r6.action, "confirm");
 });
 
-test("resolveShortcutAction maps Alt/Option+1..4 and Alt/Option+R cleanly without interfering with other modifiers", () => {
-  assert.deepEqual(resolveShortcutAction({ altKey: true, code: "Digit1" }, 4), { type: "select", index: 0 });
-  assert.deepEqual(resolveShortcutAction({ altKey: true, code: "Digit4" }, 4), { type: "select", index: 3 });
-  assert.equal(resolveShortcutAction({ altKey: true, code: "Digit4" }, 2), null);
-  assert.deepEqual(resolveShortcutAction({ altKey: true, code: "KeyR" }, 2), { type: "refresh" });
-  assert.equal(resolveShortcutAction({ altKey: true, metaKey: true, code: "Digit1" }, 4), null);
-  assert.equal(resolveShortcutAction({ altKey: false, code: "Digit1" }, 4), null);
+const editorNav = { from: "editor", draftEmpty: true, canReturn: true, cardIndex: -1, vertical: -1 };
+const cardNav = { ...editorNav, from: "card", cardIndex: 1 };
+const key = (value, nav = editorNav, event = {}) => resolveShortcutAction({ key: value, ...event }, 4, nav);
+
+test("single Tab stays native; only a primed second Tab inside the same composer focuses a real card", () => {
+  assert.deepEqual(key("Tab"), { type: "prime" });
+  assert.equal(key("Tab", { ...editorNav, from: "control" }), null);
+  assert.deepEqual(key("Tab", { ...editorNav, from: "control", tabPrimed: true }), { type: "focus", index: 0 });
+  assert.equal(key("Tab", { ...editorNav, from: null, tabPrimed: true }), null);
+  assert.equal(key("Tab", { ...editorNav, tabPrimed: true, draftEmpty: false }), null);
+  assert.equal(key("Tab", { ...editorNav, tabPrimed: true }, { repeat: true }), null);
+  assert.equal(key("Tab", { ...editorNav, tabPrimed: true }, { shiftKey: true }), null);
 });
 
-test("resolveShortcutAction supports Hermes-aligned Tab / ArrowLeft / ArrowRight / Escape on empty composer only", () => {
-  const emptyNav = { draftEmpty: true, inComposerOrStrip: true, menuOpen: false, selectedIdx: -1 };
-  // Tab cycles forward 0 -> 1 -> 2 -> 3 -> 0
-  assert.deepEqual(resolveShortcutAction({ key: "Tab", code: "Tab" }, 4, emptyNav), { type: "highlight", index: 0 });
-  assert.deepEqual(resolveShortcutAction({ key: "Tab", code: "Tab" }, 4, { ...emptyNav, selectedIdx: 0 }), { type: "highlight", index: 1 });
-  assert.deepEqual(resolveShortcutAction({ key: "Tab", code: "Tab" }, 4, { ...emptyNav, selectedIdx: 3 }), { type: "highlight", index: 0 });
+test("arrows move focus only; Enter accepts only a focused card and Escape returns to the editor", () => {
+  assert.deepEqual(key("ArrowRight"), { type: "focus", index: 0 });
+  assert.deepEqual(key("ArrowLeft"), { type: "focus", index: 3 });
+  assert.deepEqual(key("ArrowRight", cardNav), { type: "focus", index: 2 });
+  assert.deepEqual(key("ArrowUp", { ...cardNav, vertical: 0 }), { type: "focus", index: 0 });
+  assert.equal(key("ArrowDown", cardNav), null);
+  assert.equal(key("Enter"), null);
+  assert.deepEqual(key("Enter", cardNav), { type: "select", index: 1 });
+  assert.deepEqual(key("Enter", cardNav, { repeat: true }), { type: "ignore" });
+  assert.deepEqual(key("Escape", cardNav), { type: "dismiss" });
+  assert.equal(key("Escape", { ...cardNav, canReturn: false }), null);
+});
 
-  // ArrowLeft cycles backward -1 -> 3 -> 2 -> 0 -> 3
-  assert.deepEqual(resolveShortcutAction({ key: "ArrowLeft", code: "ArrowLeft" }, 4, emptyNav), { type: "highlight", index: 3 });
-  assert.deepEqual(resolveShortcutAction({ key: "ArrowLeft", code: "ArrowLeft" }, 4, { ...emptyNav, selectedIdx: 2 }), { type: "highlight", index: 1 });
-  assert.deepEqual(resolveShortcutAction({ key: "ArrowLeft", code: "ArrowLeft" }, 4, { ...emptyNav, selectedIdx: 0 }), { type: "highlight", index: 3 });
+test("editing, IME, modals, and unowned inputs take precedence over prediction keys", () => {
+  assert.equal(key("ArrowRight", { ...editorNav, draftEmpty: false }), null);
+  assert.equal(key("ArrowRight", editorNav, { isComposing: true }), null);
+  assert.equal(key("ArrowRight", editorNav, { keyCode: 229 }), null);
+  assert.equal(key("ArrowRight", editorNav, { defaultPrevented: true }), null);
+  assert.equal(key("Enter", { ...cardNav, blocked: true }), null);
+  assert.equal(key("ArrowRight", { ...editorNav, from: null }), null);
+});
 
-  // ArrowRight accepts active chip (or chip 0 if none highlighted yet)
-  assert.deepEqual(resolveShortcutAction({ key: "ArrowRight", code: "ArrowRight" }, 4, emptyNav), { type: "accept", index: 0 });
-  assert.deepEqual(resolveShortcutAction({ key: "ArrowRight", code: "ArrowRight" }, 4, { ...emptyNav, selectedIdx: 2 }), { type: "accept", index: 2 });
+test("Option digit and refresh shortcuts are scoped to the active editor or its own cards", () => {
+  const option = (code, nav = editorNav) => resolveShortcutAction({ altKey: true, code }, 4, nav);
+  assert.deepEqual(option("Digit4"), { type: "select", index: 3 });
+  assert.deepEqual(option("KeyR", cardNav), { type: "refresh" });
+  assert.equal(option("KeyR", null), null);
+  assert.equal(option("KeyR", { ...editorNav, from: "control" }), null);
+  assert.equal(option("Digit1", { ...editorNav, blocked: true }), null);
+});
 
-  // Escape dismisses active highlight only
-  assert.equal(resolveShortcutAction({ key: "Escape", code: "Escape" }, 4, emptyNav), null);
-  assert.deepEqual(resolveShortcutAction({ key: "Escape", code: "Escape" }, 4, { ...emptyNav, selectedIdx: 1 }), { type: "dismiss" });
-
-  // Safety guards: never intercept Shift+Tab, non-empty draft, IME composing, unfocused composer, or open slash/mention menu
-  assert.equal(resolveShortcutAction({ key: "Tab", code: "Tab", shiftKey: true }, 4, emptyNav), null);
-  assert.equal(resolveShortcutAction({ key: "ArrowRight", code: "ArrowRight" }, 4, { ...emptyNav, draftEmpty: false }), null);
-  assert.equal(resolveShortcutAction({ key: "Tab", code: "Tab", isComposing: true }, 4, emptyNav), null);
-  assert.equal(resolveShortcutAction({ key: "Tab", code: "Tab" }, 4, { ...emptyNav, menuOpen: true }), null);
-  assert.equal(resolveShortcutAction({ key: "Tab", code: "Tab" }, 4, { ...emptyNav, inComposerOrStrip: false }), null);
+test("the tested keyboard resolver matches the one shipped in the self-contained client", () => {
+  const client = readFileSync(new URL("../lib/client.js", import.meta.url), "utf8");
+  const start = client.indexOf("    function resolveShortcutAction(");
+  const end = client.indexOf("\n    function ComposerPredictionsBar(", start);
+  assert.ok(start >= 0 && end > start);
+  assert.equal(client.slice(start, end).replace(/^ {4}/gm, "").trim(), resolveShortcutAction.toString());
 });
 
 test("buildCandidateRoutes prioritizes explicit fast-model override, then session route, then host default deduplicated", () => {
