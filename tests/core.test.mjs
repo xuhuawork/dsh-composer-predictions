@@ -217,49 +217,42 @@ test("evaluateDraftClick enforces 5s two-click overwrite guard on different non-
   assert.equal(r6.action, "confirm");
 });
 
-const editorNav = { from: "editor", draftEmpty: true, canReturn: true, cardIndex: -1, vertical: -1 };
+const editorNav = { from: "editor", canReturn: true, cardIndex: -1, vertical: -1 };
 const cardNav = { ...editorNav, from: "card", cardIndex: 1 };
-const key = (value, nav = editorNav, event = {}) => resolveShortcutAction({ key: value, ...event }, 4, nav);
+const key = (value, nav = cardNav, event = {}) => resolveShortcutAction({ key: value, ...event }, 4, nav);
 
-test("single Tab stays native; only a primed second Tab inside the same composer focuses a real card", () => {
-  assert.deepEqual(key("Tab"), { type: "prime" });
-  assert.equal(key("Tab", { ...editorNav, from: "control" }), null);
-  assert.deepEqual(key("Tab", { ...editorNav, from: "control", tabPrimed: true }), { type: "focus", index: 0 });
-  assert.equal(key("Tab", { ...editorNav, from: null, tabPrimed: true }), null);
-  assert.equal(key("Tab", { ...editorNav, tabPrimed: true, draftEmpty: false }), null);
-  assert.equal(key("Tab", { ...editorNav, tabPrimed: true }, { repeat: true }), null);
-  assert.equal(key("Tab", { ...editorNav, tabPrimed: true }, { shiftKey: true }), null);
+test("Tab and Shift+Tab remain native; editor keys and old Alt shortcuts are not taken", () => {
+  for (const nav of [editorNav, cardNav]) {
+    assert.equal(key("Tab", nav), null);
+    assert.equal(key("Tab", nav, { shiftKey: true }), null);
+    assert.equal(key("1", nav, { altKey: true, code: "Digit1" }), null);
+  }
+  for (const k of ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Enter", "Escape"]) {
+    assert.equal(key(k, editorNav), null);
+  }
 });
 
-test("arrows move focus only; Enter accepts only a focused card and Escape returns to the editor", () => {
-  assert.deepEqual(key("ArrowRight"), { type: "focus", index: 0 });
-  assert.deepEqual(key("ArrowLeft"), { type: "focus", index: 3 });
-  assert.deepEqual(key("ArrowRight", cardNav), { type: "focus", index: 2 });
+test("focused cards handle local navigation and Esc; vertical arrows require a second row", () => {
+  assert.deepEqual(key("ArrowRight"), { type: "focus", index: 2 });
+  assert.deepEqual(key("ArrowLeft"), { type: "focus", index: 0 });
+  assert.deepEqual(key("Home"), { type: "focus", index: 0 });
+  assert.deepEqual(key("End"), { type: "focus", index: 3 });
   assert.deepEqual(key("ArrowUp", { ...cardNav, vertical: 0 }), { type: "focus", index: 0 });
-  assert.equal(key("ArrowDown", cardNav), null);
-  assert.equal(key("Enter"), null);
-  assert.deepEqual(key("Enter", cardNav), { type: "select", index: 1 });
-  assert.deepEqual(key("Enter", cardNav, { repeat: true }), { type: "ignore" });
-  assert.deepEqual(key("Escape", cardNav), { type: "dismiss" });
+  assert.equal(key("ArrowDown"), null);
+  assert.deepEqual(key("Escape"), { type: "dismiss" });
   assert.equal(key("Escape", { ...cardNav, canReturn: false }), null);
 });
 
-test("editing, IME, modals, and unowned inputs take precedence over prediction keys", () => {
-  assert.equal(key("ArrowRight", { ...editorNav, draftEmpty: false }), null);
-  assert.equal(key("ArrowRight", editorNav, { isComposing: true }), null);
-  assert.equal(key("ArrowRight", editorNav, { keyCode: 229 }), null);
-  assert.equal(key("ArrowRight", editorNav, { defaultPrevented: true }), null);
-  assert.equal(key("Enter", { ...cardNav, blocked: true }), null);
-  assert.equal(key("ArrowRight", { ...editorNav, from: null }), null);
-});
-
-test("Option digit and refresh shortcuts are scoped to the active editor or its own cards", () => {
-  const option = (code, nav = editorNav) => resolveShortcutAction({ altKey: true, code }, 4, nav);
-  assert.deepEqual(option("Digit4"), { type: "select", index: 3 });
-  assert.deepEqual(option("KeyR", cardNav), { type: "refresh" });
-  assert.equal(option("KeyR", null), null);
-  assert.equal(option("KeyR", { ...editorNav, from: "control" }), null);
-  assert.equal(option("Digit1", { ...editorNav, blocked: true }), null);
+test("only an armed Enter release selects; hold, focus loss, IME and popups do not select", () => {
+  assert.deepEqual(key("Enter"), { type: "arm" });
+  assert.deepEqual(key("Enter", cardNav, { repeat: true }), { type: "ignore" });
+  assert.equal(key("Enter", cardNav, { type: "keyup" }), null);
+  const armed = { ...cardNav, enterArmed: true };
+  assert.deepEqual(key("Enter", armed, { type: "keyup" }), { type: "select", index: 1 });
+  assert.equal(key("Enter", { ...armed, blocked: true }, { type: "keyup" }), null);
+  for (const event of [{ isComposing: true }, { keyCode: 229 }, { defaultPrevented: true }, { shiftKey: true }]) {
+    assert.equal(key("Enter", armed, { type: "keyup", ...event }), null);
+  }
 });
 
 test("the tested keyboard resolver matches the one shipped in the self-contained client", () => {

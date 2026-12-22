@@ -3,17 +3,19 @@
 **Architected from Shen Xuhua's official [Hermes Composer Predictions](https://github.com/xuhuawork/hermes-composer-predictions) prompt-prediction engine — natively re-engineered for DeepSeek Harness Desktop & Web.**  
 **源自沈序桦（Shen Xuhua）研发并合入 Hermes 官方目录的 [Hermes Composer Predictions](https://github.com/xuhuawork/hermes-composer-predictions) 提示词预测架构，面向 DeepSeek Harness 双端微内核深度重构的原生二次开发插件。**
 
-[**Awesome DSH Page**](https://awesome-dsh-plugin.com/p/xuhuawork/dsh-composer-predictions/) · [**v0.2.4 Release**](https://github.com/xuhuawork/dsh-composer-predictions/releases/tag/v0.2.4) · [**⭐ Star on GitHub**](https://github.com/xuhuawork/dsh-composer-predictions) · [**English ↓**](#english) · [**简体中文 ↓**](#简体中文)
+[**Awesome DSH Page**](https://awesome-dsh-plugin.com/p/xuhuawork/dsh-composer-predictions/) · [**Latest v0.2.5 Release**](https://github.com/xuhuawork/dsh-composer-predictions/releases/tag/v0.2.5) · [**⭐ Star on GitHub**](https://github.com/xuhuawork/dsh-composer-predictions) · [**English ↓**](#english) · [**简体中文 ↓**](#简体中文)
 
 [![GitHub Stars](https://img.shields.io/github/stars/xuhuawork/dsh-composer-predictions?style=social)](https://github.com/xuhuawork/dsh-composer-predictions) [![Listed in Awesome DSH Plugin](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com/p/xuhuawork/dsh-composer-predictions/) [![dsh.so risk](https://cdn.dsh.so/badge/dsh-composer-predictions-xuhuawork.svg)](https://www.dsh.so/artifact/dsh-composer-predictions-xuhuawork/?ref=badge) [![DSH Hub Verified](https://img.shields.io/badge/DSH%20Hub-Verified-16a34a)](https://dsh-hub.cc/plugins/xuhuawork/dsh-composer-predictions) [![Hermes Sister Plugin](https://img.shields.io/badge/Hermes%20Desktop-Official%20Catalog-16a34a)](https://github.com/xuhuawork/hermes-composer-predictions) [![OpenClaw Sister Plugin](https://img.shields.io/badge/OpenClaw-Sister%20Plugin-e14b3c)](https://github.com/xuhuawork/openclaw-composer-predictions) [![Feedback & Issues](https://img.shields.io/badge/Feedback-GitHub%20Issues-4d6bfe)](https://github.com/xuhuawork/dsh-composer-predictions/issues)
 
-![DeepSeek Harness Composer Predictions interactive demo (native Tab → card focus → arrows → editable draft, never auto-sent)](./docs/demo/composer-predictions.gif)
+![DSH native neutral UI · light/dark · keyboard navigation](./docs/demo/composer-predictions.gif)
 
-*Keyboard development preview recorded in DSH Web with sample suggestions. The release focuses on keyboard interaction and draft safety.*
+DSH 0.2.2-rc.1 Web isolated preview with synthetic suggestions / 同版本 Web 隔离环境，使用虚构建议录制。
 
-> **Direct 2-line full-prompt cards · Frameless native 60fps motion · Editable draft only (never auto-sends) · 5s overwrite lock · 0B prompt-cache drift · Cold+Hot sessions · Zero external runtime deps · 16/16 tests**
+*Neutral host-theme UI, card-to-card gliding focus, and draft-only keyboard navigation.*
+
+> **Direct 2-line full-prompt cards · Frameless native motion · Editable draft only (never auto-sends) · 5s overwrite lock · 0B prompt-cache drift · Cold+Hot sessions · Zero external runtime deps · 16/16 tests**
 >
-> **直出两行完整提示词卡片 · 无框原生 60fps 流畅动效 · 仅填可编辑草稿（绝不自动发送）· 5 秒防误覆盖锁 · 0B 主会话缓存损耗 · 支持冷/热会话 · 零外部运行时依赖 · 16/16 测试通过**
+> **直出两行完整提示词卡片 · 无框原生流畅动效 · 仅填可编辑草稿（绝不自动发送）· 5 秒防误覆盖锁 · 0B 主会话缓存损耗 · 支持冷/热会话 · 零外部运行时依赖 · 16/16 测试通过**
 
 <details>
 <summary>Static Dark & Light theme screenshots · 暗色 / 亮色静态高清预览</summary>
@@ -27,8 +29,8 @@
 
 | Platform · 平台 | Repository · 仓库 | Version | Status · 收录与适配状态 |
 | :--- | :--- | :--- | :--- |
-| **Hermes Desktop** | [`xuhuawork/hermes-composer-predictions`](https://github.com/xuhuawork/hermes-composer-predictions) | `v0.3.1` | Official Hermes Plugin Catalog · Awesome Hermes (EN & ZH) |
-| **DeepSeek Harness (DSH)** *(this repo)* | [`xuhuawork/dsh-composer-predictions`](https://github.com/xuhuawork/dsh-composer-predictions) | `v0.2.4` | Awesome DSH Plugin · DSH Hub Verified · dsh.so Low Risk |
+| **Hermes Desktop** | [`xuhuawork/hermes-composer-predictions`](https://github.com/xuhuawork/hermes-composer-predictions) | `v0.4.0` | Official Hermes Plugin Catalog · Awesome Hermes (EN & ZH) |
+| **DeepSeek Harness (DSH)** *(this repo)* | [`xuhuawork/dsh-composer-predictions`](https://github.com/xuhuawork/dsh-composer-predictions) | `v0.2.5` | Awesome DSH Plugin · DSH Hub Verified · dsh.so Low Risk |
 | **OpenClaw (`2026.12.1`)** | [`xuhuawork/openclaw-composer-predictions`](https://github.com/xuhuawork/openclaw-composer-predictions) | `v0.1.4` | Native Control UI Replacement · Verified Local Package |
 
 ---
@@ -37,10 +39,12 @@
 
 ## English
 
-### What's new in v0.2.4
+### v0.2.5 UI, motion and keyboard update
 
-- Single `Tab` keeps normal DSH focus order. A quick double `Tab` enters the cards only if focus stayed inside the same empty composer.
-- Arrow keys select; `Enter` fills an editable draft and never sends; `Esc` goes back to the composer.
+- Neutral gray I✦ icon and controls use the host theme in light and dark modes.
+- A 270 ms gliding focus halo fades out at rest; quick card changes retarget the motion, with delayed tooltips and reduced-motion support.
+- In v0.2.5, Tab / Shift+Tab follow normal DSH focus order into and out of the cards.
+- Inside a focused card, arrows or Home / End move between cards. Release Enter or click to fill an editable draft without sending; Esc returns to the composer.
 - Editing a draft resets any pending overwrite confirmation. Input methods, menus, attachments, and references keep priority.
 
 ### What changed in v0.2.3
@@ -77,8 +81,8 @@ node scripts/install.mjs --profile desktop --uninstall
 - **Automatic language matching & zero-flicker refresh**  
   Language strictly follows your latest human message (Chinese or English). Clicking **↻ New suggestions / ↻ 换一组** keeps previous cards visible while fetching and swaps cleanly (`60ms` / `80ms`, skipped under `prefers-reduced-motion`). Revisiting an unchanged turn reuses the validated in-memory cache with zero extra LLM calls.
 - **Keyboard shortcuts (Hermes-aligned)**  
-  - **Keyboard**: A single `Tab` follows normal focus order. Two quick Tabs enter the cards only if focus stayed inside the same empty composer. Arrow keys select a card, `Enter` fills the editable draft without sending, and `Esc` returns to the editor. Host menus, IME, and rich drafts take precedence.
-  - **Direct jump (`Option/Alt + 1..4` & `Option/Alt + R`)**: when the composer editor or a suggestion card has focus, insert a suggestion (with the five-second overwrite guard) or refresh.
+  - **Keyboard**: Use native Tab / Shift+Tab to reach the cards, then arrows or Home / End inside the grid. Release Enter or click to fill the draft, never to send. Esc returns to the editor; host menus and IME take precedence.
+- **Card focus motion**: A neutral soft highlight follows keyboard focus or hover across cards over 270 ms, peaking briefly in transit and disappearing at rest. The native focus ring remains visible; tooltip entry waits briefly to avoid flicker. Reduced-motion settings switch the highlight instantly.
 - **Dedicated fast-model routing**  
   When your main conversation uses a slower flagship model, optionally pin a fast sidecar route in your profile `cordis.patch.yml` (or DSH plugin config):
   ```yaml
@@ -106,9 +110,11 @@ node scripts/install.mjs --profile desktop --uninstall
 
 ## 简体中文
 
-### v0.2.4 键盘更新
+### v0.2.5 更新
 
-单按 `Tab` 不抢焦点；快速双按且焦点仍在同一空输入区时进入卡片。方向键只选卡，`Enter` 只填草稿，`Esc` 回输入框。手动编辑草稿会重置覆盖确认。
+- 灰阶 I✦ 图标与控件继承 DSH 原生主题，适配亮色和暗色。
+- 270ms 焦点滑行动效，静止后光晕消失，支持快速切换、提示气泡延迟与减少动效模式。
+- 用 Tab / Shift+Tab 按原生焦点顺序进入卡片，方向键或 Home / End 只在卡片内选卡。松开 Enter 或点击只填草稿，不发送；Esc 回输入框。手动编辑仍会重置覆盖确认。
 
 ### v0.2.3 原有功能
 
@@ -120,7 +126,7 @@ node scripts/install.mjs --profile desktop --uninstall
 - **仅填草稿不抢发 + 5 秒防误覆盖锁：** 仅通过 `inputActions.setDraft(...)` 写入可编辑草稿，绝不调用 `submit()`；输入框已有不同未发内容时，首次点击拦截提示，5 秒内再点同一建议才替换。
 - **0B 主会话缓存损耗：** 服务端只读提取最近最多 **6 条非空可见问答**（上限 `12,000` 字符），经 `ctx.llm.prepareCall` 发起单次无状态推理（优先最低推理强度），绝不调用 `session.append(...)`，不发送思考链、工具调用与系统提示词。
 - **语言自动跟随 & 换一组零闪烁：** 严格跟随最近一条人类自然语言消息；点击「↻ 换一组」保留旧卡片平滑过渡（`60ms` / `80ms`），回到未变动旧会话直接复用缓存。
-- **纯键盘快捷键：** 单 `Tab` 保留原生焦点，安全时双 `Tab` 进入卡片；方向键选卡，`Enter` 填草稿，`Esc` 回输入框。
+- **键盘选卡**：Tab / Shift+Tab 保留宿主焦点顺序，方向键或 Home / End 只在卡片内使用；松开 Enter 填草稿，Esc 回输入框。刷新使用界面按钮。
 - **独立轻量小模型路由：** 可在 `cordis.patch.yml` 中单独配置 `deepseek-flash` 等快模型专跑旁路预测，省钱又秒出。
 - **无框原生 `I✦` 开关：** 随时一键暂停（零请求），再次点开立即恢复本轮缓存建议。独立中文说明另见 [README.zh-CN.md](./README.zh-CN.md)。
 
@@ -132,7 +138,7 @@ node scripts/install.mjs --profile desktop --uninstall
 npm run check
 ```
 
-> 16/16 automated unit & sandbox installer tests passing.
+> 16/16 automated unit, installer and theme regression tests passing.
 
 ---
 
