@@ -4,7 +4,7 @@
 >
 > 完整延续同一套 `I✦` 视觉符号体系、四维意图提示词工程（追问 / 精修 / 执行 / 验证）与 `0B` 主会话缓存零损耗旁路范式：每轮回复落定后即刻直出最多 4 张 1–2 行完整可执行提示词卡片，点击仅写入可编辑草稿，绝不自动抢发。
 
-[![GitHub Stars](https://img.shields.io/github/stars/xuhuawork/dsh-composer-predictions?style=social)](https://github.com/xuhuawork/dsh-composer-predictions) [![Awesome DSH Plugin 已收录](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com/zh/p/xuhuawork/dsh-composer-predictions/) [![dsh.so risk](https://cdn.dsh.so/badge/dsh-composer-predictions-xuhuawork.svg)](https://www.dsh.so/zh/artifact/dsh-composer-predictions-xuhuawork/?ref=badge) [![DSH Hub 已验证](https://img.shields.io/badge/DSH%20Hub-Verified%20已验证-16a34a)](https://dsh-hub.cc/plugins/xuhuawork/dsh-composer-predictions) [![Hermes 姐妹插件](https://img.shields.io/badge/Hermes%20Desktop-官方目录-16a34a)](https://github.com/xuhuawork/hermes-composer-predictions) [![OpenClaw 姐妹插件](https://img.shields.io/badge/OpenClaw-原生姐妹插件-e14b3c)](https://github.com/xuhuawork/openclaw-composer-predictions) [![反馈与建议](https://img.shields.io/badge/反馈与建议-GitHub%20Issues-4d6bfe)](https://github.com/xuhuawork/dsh-composer-predictions/issues)
+[![GitHub Stars](https://img.shields.io/github/stars/xuhuawork/dsh-composer-predictions?style=social)](https://github.com/xuhuawork/dsh-composer-predictions) [![Awesome DSH Plugin 已收录](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com/zh/p/xuhuawork/dsh-composer-predictions/) [![dsh.so risk](https://cdn.dsh.so/badge/dsh-composer-predictions-xuhuawork.svg)](https://www.dsh.so/zh/artifact/dsh-composer-predictions-xuhuawork/?ref=badge) [![DSH Hub 已验证](https://img.shields.io/badge/DSH%20Hub-Verified%20已验证-16a34a)](https://dsh-hub.cc/plugins/xuhuawork/dsh-composer-predictions) [![Hermes 姐妹插件](https://img.shields.io/badge/Hermes%20Desktop-官方目录-16a34a)](https://github.com/xuhuawork/hermes-composer-predictions) [![OpenClaw 姐妹插件](https://img.shields.io/badge/OpenClaw-原生姐妹插件-e14b3c)](https://github.com/xuhuawork/openclaw-composer-predictions) [![反馈与建议](https://img.shields.io/badge/反馈与建议-GitHub%20Issues-4d6bfe)](https://github.com/xuhuawork/dsh-composer-predictions/issues) [![dshfind](https://dshfind.com/api/badge/xuhuawork/dsh-composer-predictions)](https://dshfind.com/zh/plugins/xuhuawork/dsh-composer-predictions)
 
 ![DSH native neutral UI · light/dark · keyboard navigation](./docs/demo/composer-predictions.gif)
 
@@ -23,8 +23,8 @@ DSH 0.2.2-rc.1 Web isolated preview with synthetic suggestions / 同版本 Web �
 | 平台 | 仓库 | 当前版本 | 收录与适配状态 |
 | :--- | :--- | :--- | :--- |
 | **Hermes Desktop** | [`xuhuawork/hermes-composer-predictions`](https://github.com/xuhuawork/hermes-composer-predictions) | `v0.4.0` | Hermes 官方插件目录 · Awesome Hermes（EN & ZH） |
-| **DeepSeek Harness (DSH)**（本仓） | [`xuhuawork/dsh-composer-predictions`](https://github.com/xuhuawork/dsh-composer-predictions) | `v0.2.5` | Awesome DSH Plugin · DSH Hub 已验证 · dsh.so 低风险 |
-| **OpenClaw（`2026.12.1`）** | [`xuhuawork/openclaw-composer-predictions`](https://github.com/xuhuawork/openclaw-composer-predictions) | `v0.1.4` | 原生 Control UI 替换插件 · 本地已验收通过 |
+| **DeepSeek Harness (DSH)**（本仓） | [`xuhuawork/dsh-composer-predictions`](https://github.com/xuhuawork/dsh-composer-predictions) | `v0.2.5` | Awesome DSH Plugin · DSH Hub 已验证 · dsh.so 低风险 · dshfind 已收录 |
+| **OpenClaw** | [`xuhuawork/openclaw-composer-predictions`](https://github.com/xuhuawork/openclaw-composer-predictions) | [`v0.1.5`](https://github.com/xuhuawork/openclaw-composer-predictions/releases/tag/v0.1.5) | 最新发布版 · 原生 Control UI 替换插件 |
 
 ## v0.2.5 更新
 
