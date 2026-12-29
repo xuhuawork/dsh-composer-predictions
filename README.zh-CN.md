@@ -1,85 +1,43 @@
-# dsh-composer-predictions（DeepSeek Harness 输入预测插件）
+# DeepSeek Harness 输入预测
 
-> **源自沈序桦（Shen Xuhua）研发并合入 Hermes 官方插件目录的 [Hermes Composer Predictions](https://github.com/xuhuawork/hermes-composer-predictions) 提示词预测架构，面向 DeepSeek Harness（Desktop / Web）底层双端重构的原生二次开发版本。**
->
-> 完整延续同一套 `I✦` 视觉符号体系、四维意图提示词工程（追问 / 精修 / 执行 / 验证）与 `0B` 主会话缓存零损耗旁路范式：每轮回复落定后即刻直出最多 4 张 1–2 行完整可执行提示词卡片，点击仅写入可编辑草稿，绝不自动抢发。
+[English](README.md) · [兼容性](docs/compatibility.md) · [发布检查表](docs/release-checklist.md)
 
-[![GitHub Stars](https://img.shields.io/github/stars/xuhuawork/dsh-composer-predictions?style=social)](https://github.com/xuhuawork/dsh-composer-predictions) [![Awesome DSH Plugin 已收录](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com/zh/p/xuhuawork/dsh-composer-predictions/) [![dsh.so risk](https://cdn.dsh.so/badge/dsh-composer-predictions-xuhuawork.svg)](https://www.dsh.so/zh/artifact/dsh-composer-predictions-xuhuawork/?ref=badge) [![DSH Hub 已验证](https://img.shields.io/badge/DSH%20Hub-Verified%20已验证-16a34a)](https://dsh-hub.cc/plugins/xuhuawork/dsh-composer-predictions) [![Hermes 姐妹插件](https://img.shields.io/badge/Hermes%20Desktop-官方目录-16a34a)](https://github.com/xuhuawork/hermes-composer-predictions) [![OpenClaw 姐妹插件](https://img.shields.io/badge/OpenClaw-原生姐妹插件-e14b3c)](https://github.com/xuhuawork/openclaw-composer-predictions) [![反馈与建议](https://img.shields.io/badge/反馈与建议-GitHub%20Issues-4d6bfe)](https://github.com/xuhuawork/dsh-composer-predictions/issues) [![dshfind](https://dshfind.com/api/badge/xuhuawork/dsh-composer-predictions)](https://dshfind.com/zh/plugins/xuhuawork/dsh-composer-predictions)
+默认单列显示最多三条建议。点一下追加到草稿，再点一下取消；可以连选几条，改好以后自己发送。插件只调用 `setDraft`，不提交消息。
 
-![DSH native neutral UI · light/dark · keyboard navigation](./docs/demo/composer-predictions.gif)
+![网页端合成会话：设置、多选、取消与换一组](docs/demo/composer-predictions.gif)
 
-DSH 0.2.2-rc.1 Web isolated preview with synthetic suggestions / 同版本 Web 隔离环境，使用虚构建议录制。
+0.3.0 从靠近输入框的一行开始展开，发送时逐行收起。选中时细线展开，取消时收回。换一组时保留原建议，直到新建议到达。
 
-<details>
-<summary>查看亮色 / 暗色静态高清截图</summary>
+[浅色](docs/screenshots/composer-predictions-light.png) · [深色](docs/screenshots/composer-predictions.png)。截图和动图均来自网页端 0.4.0-rc.1 的脚本模型合成会话，本版未在桌面端实测。
 
-![DeepSeek Harness Composer Predictions 亮色界面效果（中文）](./docs/screenshots/composer-predictions-light.png)
-![DeepSeek Harness Composer Predictions 暗色界面效果（中文）](./docs/screenshots/composer-predictions.png)
+## 使用
 
-</details>
+- 点左侧光标星芒暂停或恢复，点右侧滑杆展开五项设置，按 Esc 收起并回到滑杆。自动模式在打开空闲会话或回复结束时检查；中断后以宿主已记录的可见回复为准。手动模式只在点击生成时请求。选项保存在当前站点本地，可选 1–4 条、单列或响应式多列。跟随模式下界面看浏览器语言，建议看最近含汉字或拉丁字母的用户消息；可指定中文或英文。
+- 多选不会认领手打的同名行。原稿或版本变化、隐藏、刷新、切换设置后，旧文字保留，不再允许撤回。确认模式遇到不同的非空草稿，需要 5 秒内再选同一条。替换模式立即覆盖。版本不可信、输入法组字、附件、引用和非普通输入态可能阻止写入。
+- Tab / Shift+Tab 沿用原焦点顺序，不接管输入框。卡内用方向键和 Home / End 导航，松开 Enter 填入，Esc 返回编辑器。超过两行可悬停或聚焦读全文，支持系统减弱动效。
 
-## 三端姐妹插件矩阵
+## 安装、升级与回滚
 
-| 平台 | 仓库 | 当前版本 | 收录与适配状态 |
-| :--- | :--- | :--- | :--- |
-| **Hermes Desktop** | [`xuhuawork/hermes-composer-predictions`](https://github.com/xuhuawork/hermes-composer-predictions) | `v0.4.0` | Hermes 官方插件目录 · Awesome Hermes（EN & ZH） |
-| **DeepSeek Harness (DSH)**（本仓） | [`xuhuawork/dsh-composer-predictions`](https://github.com/xuhuawork/dsh-composer-predictions) | `v0.2.5` | Awesome DSH Plugin · DSH Hub 已验证 · dsh.so 低风险 · dshfind 已收录 |
-| **OpenClaw** | [`xuhuawork/openclaw-composer-predictions`](https://github.com/xuhuawork/openclaw-composer-predictions) | [`v0.1.5`](https://github.com/xuhuawork/openclaw-composer-predictions/releases/tag/v0.1.5) | 最新发布版 · 原生 Control UI 替换插件 |
-
-## v0.2.5 更新
-
-- 灰阶 I✦ 图标与控件继承 DSH 原生主题，适配亮色和暗色。
-- 270ms 焦点滑行动效，静止后光晕消失，支持快速切换、提示气泡延迟与减少动效模式。
-- 用 Tab / Shift+Tab 按原生焦点顺序进入卡片，方向键或 Home / End 只在卡片内选卡。松开 Enter 或点击只填草稿，不发送；Esc 回输入框。手动编辑仍会重置覆盖确认。
-
-## v0.2.3 原有功能
-
-- **直出两行完整提示词卡片（所见即所得）：** 卡片直接展示 1–2 行完整可执行提示词（中文约 15–42 字 / 英文 8–22 词），一眼看清全文即可点选填入草稿，不再依赖短标签猜词；超两行或键盘导航时自动显示完整气泡。
-- **解析器升级：** 原生支持 `prompt`-only 响应结构，修复同前缀不同完整建议被误去重的问题。
-
-## 快速安装
+先停止宿主。需要 Node 22+ 和已初始化的配置。将 [0.3.0 安装包](https://github.com/xuhuawork/dsh-composer-predictions/releases/tag/v0.3.0) 解压到新的固定目录，确保能解析 `package.json` 所列的宿主依赖（例如放在配置目录内，与 `node_modules` 同级）。安装器不会代装依赖。在解压出的 `package/` 下执行：
 
 ```sh
-git clone https://github.com/xuhuawork/dsh-composer-predictions.git
-cd dsh-composer-predictions
-
-# 可选：预演检查（不改动任何文件）
-node scripts/install.mjs --profile desktop --dry-run
-
-# 安装到 DeepSeek Harness Desktop（自动备份原 package.json）
-node scripts/install.mjs --profile desktop
-
-# 随时干净卸载
-node scripts/install.mjs --profile desktop --uninstall
+# DSH_HOME 默认是 ~/.dsh。桌面端将 web 换成 desktop。
+node scripts/install.mjs --profile web --dry-run
+node scripts/install.mjs --profile web
+# 重启生效。以后如需卸载，先停机再运行：
+node scripts/install.mjs --profile web --uninstall
 ```
 
-> 同样支持任意 `dsh` 自定义 Web Profile（`--profile <name>`）。全程不修改 `DeepSeek Harness.app` 或 `app.asar`，安装或卸载后重启 DeepSeek Harness 即可生效。
+软链接指向的目录不能删除。升级时保留旧目录，在新版本目录内执行前两条命令。安装器备份配置清单（`package.json.bak-*`），只更新链接与注册一致的本地安装。遇到真实文件、目录、外来链接或注册冲突会停止，请用原安装工具处理。回滚时先用本版卸载，再从保留的旧目录重新安装，最后重启。源码目录可运行 `npm run check`，安装包不含测试。
 
-## 核心工程保证
+## 数据和费用
 
-- **零自动发送**：仅通过 `inputActions.setDraft(...)` 写入可编辑草稿，绝不调用 `submit()`。
-- **5 秒防误覆盖锁**：输入框已有不同未发草稿时，首次点击拦截提示，5 秒内再点同一张卡片才执行替换。
-- **0B 主会话缓存损耗**：服务端只读提取最近最多 **6 条非空可见问答**（上限 `12,000` 字符），经宿主 `ctx.llm.prepareCall` 发起单次无状态请求（优先最低推理强度以缩短延迟），绝不调用 `session.append(...)`，不发送思考链（reasoning）、工具调用与系统提示词。
-- **语言自动跟随 & 换一组零闪烁**：自动跟随你最近一条中文/英文消息，点击「↻ 换一组」平滑替换且自动避开已展示建议；回到未变动旧会话直接复用缓存，零重复调用。
-- **键盘选卡**：Tab / Shift+Tab 保留宿主焦点顺序，方向键或 Home / End 只在卡片内使用；松开 Enter 填草稿，Esc 回输入框。刷新使用界面按钮。
-- **柔光滑动高亮**：用方向键换卡或移动鼠标时，同一层中性灰柔光以 270ms 滑到目标卡片，运动中短暂增强、停稳后完全消失；提示浮层稍后出现，避免快速切换时闪烁。I✦、卡片边框和悬浮态跟随 DSH 原生亮/暗主题，开启系统「减少动态效果」后直接切换，不播放滑动。
-- **独立轻量小模型路由**：主对话开着较慢/较贵的旗舰模型时，可在插件配置或 `cordis.patch.yml` 中单独指定 `provider` 与 `model`（例如 `deepseek-account` / `deepseek-flash`）专跑旁路预测，省钱又秒出。
-- **无框原生 UI 与 细腻的原生微动效**：自动适配 DeepSeek Harness 亮/暗双主题，冷加载采用等高流光骨架零跳动过渡；点击左侧无框 `I✦` 开关随时暂停（零请求），再次点开立即级联恢复本轮已生成建议。
+本地可能遍历热会话的全部事件，冷会话通过观察接口读取。默认取最近 6 条非空用户和助手正文，从新到旧合计最多 12,000 个 UTF-16 码元。正文自身可能含敏感信息。草稿、二进制、推理块、工具块不作为预测上下文。另有独立系统指令、含 JSON 的一条用户消息，刷新可附已有建议（协议上限 12 条）；宿主调用另带会话 ID、用途和模型控制参数。不追加聊天记录，不承诺免费或服务商缓存不变。
 
-## 本地验证
+`cordis.patch.yml` 保留 `maxMessages`、`maxInputChars`、`maxOutputTokens`（512）、`timeoutMs`（30000，协作式取消）。优先尝试指定的 `provider` 和 `model`，准备失败可能转到会话模型或默认模型。使用前核对各路由费用。进程内最多缓存 64 组成功结果，按会话、轮次和语言区分。换一组绕过缓存；自动请求、重试、淘汰、重启和取消都可能产生费用。
 
-```sh
-npm run check
-```
+## 社区
 
----
+[Awesome DSH](https://awesome-dsh-plugin.com/zh/p/xuhuawork/dsh-composer-predictions/) · [dsh.so](https://www.dsh.so/zh/artifact/dsh-composer-predictions-xuhuawork/?ref=badge) · [DSH Hub](https://dsh-hub.cc/plugins/xuhuawork/dsh-composer-predictions) · [dshfind](https://dshfind.com/zh/plugins/xuhuawork/dsh-composer-predictions) · [LINUX DO](https://linux.do) · [反馈](https://github.com/xuhuawork/dsh-composer-predictions/issues)
 
-## 社区与致谢
-
-- 感谢 [LINUX DO](https://linux.do) 开发者社区的开源交流、试用与改进反馈。
-
-⭐ 如果 **dsh-composer-predictions** 帮你留住了 DeepSeek Harness 的连贯心流，欢迎在 [GitHub](https://github.com/xuhuawork/dsh-composer-predictions) 点一颗 Star 支持！
-
-## 许可证
-
-MIT。
+姐妹项目：[桌面版](https://github.com/xuhuawork/hermes-composer-predictions) · [OpenClaw](https://github.com/xuhuawork/openclaw-composer-predictions) · [更新记录](docs/CHANGELOG.md) · MIT

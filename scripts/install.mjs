@@ -1,127 +1,147 @@
 #!/usr/bin/env node
-/**
- * Safe local installer / uninstaller for dsh-composer-predictions.
- *
- * - Never touches DeepSeek Harness.app or app.asar.
- * - Installs strictly into ~/.dsh/profiles/<profile>/package.json (+ node_modules symlink) with automatic backup.
- * - Supports --profile <name> (default: desktop), --dry-run, and --uninstall.
- */
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const PKG_NAME = "dsh-composer-predictions";
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(__dirname, "..");
+const name = 'dsh-composer-predictions';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const stat = file => fs.lstatSync(file, { throwIfNoEntry: false });
 
 function parseArgs(argv) {
-  const opts = { profile: "desktop", dryRun: false, uninstall: false };
-  for (let i = 0; i < argv.length; i += 1) {
+  const seen = new Set();
+  let profile = 'desktop';
+  for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg === "--dry-run") {
-      opts.dryRun = true;
-    } else if (arg === "--uninstall") {
-      opts.uninstall = true;
-    } else if (arg === "--profile" && argv[i + 1]) {
-      opts.profile = argv[i + 1];
-      i += 1;
-    } else if (arg.startsWith("--profile=")) {
-      opts.profile = arg.slice("--profile=".length);
+    const key = arg.startsWith('--profile=') ? '--profile' : arg;
+    if (seen.has(key) || !['--profile', '--dry-run', '--uninstall'].includes(key)) {
+      throw new Error(`Unknown or repeated option: ${arg}`);
+    }
+    seen.add(key);
+    if (key === '--profile') {
+      profile = arg === key ? argv[++i] : arg.slice(key.length + 1);
+      if (!profile || !/^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$/.test(profile) || profile.endsWith('.')) {
+        throw new Error('Expected a single profile name');
+      }
     }
   }
-  return opts;
+  return { profile, dryRun: seen.has('--dry-run'), uninstall: seen.has('--uninstall') };
 }
 
-function getDshHome() {
-  return process.env.DSH_HOME ? path.resolve(process.env.DSH_HOME) : path.join(os.homedir(), ".dsh");
+function object(value) {
+  if (value === undefined) return {};
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid profile manifest');
+  return value;
 }
 
-function readJson(filePath) {
-  return JSON.parse(fs.readFileSync(filePath, "utf8"));
-}
-
-function writeJsonWithBackup(filePath, data, dryRun) {
-  const nextText = JSON.stringify(data, null, 2) + "\n";
-  if (dryRun) {
-    console.log(`[dry-run] Would write ${filePath}`);
-    return null;
+function plan(profile, uninstall) {
+  const home = path.resolve(process.env.DSH_HOME || path.join(os.homedir(), '.dsh'));
+  const profiles = path.join(home, 'profiles');
+  const dir = path.join(profiles, profile);
+  const modules = path.join(dir, 'node_modules');
+  const linkDir = path.join(modules, name);
+  const manifestPath = path.join(dir, 'package.json');
+  for (const folder of [home, profiles, dir, modules]) {
+    const entry = stat(folder);
+    if (!entry && folder === modules) continue;
+    if (!entry?.isDirectory()) throw new Error(`Expected a real directory: ${folder}`);
   }
-  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-  const backupPath = `${filePath}.bak-${stamp}`;
-  if (fs.existsSync(filePath)) {
-    fs.copyFileSync(filePath, backupPath);
+  const file = stat(manifestPath);
+  if (!file?.isFile() || file.nlink !== 1) throw new Error(`Expected a regular profile manifest: ${manifestPath}`);
+  const original = fs.readFileSync(manifestPath, 'utf8');
+  const manifest = object(JSON.parse(original));
+  manifest.dependencies = object(manifest.dependencies);
+  manifest.dsh = object(manifest.dsh);
+  const settings = manifest.dsh.profile = object(manifest.dsh.profile);
+  const bundles = settings.bundles === undefined ? [] : settings.bundles;
+  if (!Array.isArray(bundles)) throw new Error('Invalid profile bundles');
+
+  // Only take over a complete local installation. Never infer ownership from the basename.
+  const existing = stat(linkDir);
+  const registered = bundles.filter(x => x === name).length;
+  let oldTarget;
+  if (existing || registered || Object.hasOwn(manifest.dependencies, name)) {
+    const conflict = new Error(`Unmanaged or inconsistent installation: ${linkDir}. Remove it with its original installer first.`);
+    if (!existing?.isSymbolicLink() || registered !== 1) throw conflict;
+    oldTarget = fs.readlinkSync(linkDir);
+    if (!path.isAbsolute(oldTarget) || manifest.dependencies[name] !== `file:${oldTarget}`) throw conflict;
+    const pkg = path.join(oldTarget, 'package.json');
+    if (!stat(pkg)?.isFile()) throw conflict;
+    const target = JSON.parse(fs.readFileSync(pkg, 'utf8'));
+    if (target.name !== name || target.dsh?.bundle?.patch !== './cordis.patch.yml') throw conflict;
   }
-  fs.writeFileSync(filePath, nextText, "utf8");
-  return backupPath;
+  if (uninstall) {
+    delete manifest.dependencies[name];
+    settings.bundles = bundles.filter(x => x !== name);
+  } else {
+    manifest.dependencies[name] = `file:${root}`;
+    settings.bundles = registered ? bundles : [...bundles, name];
+  }
+  return { dir, modules, linkDir, manifestPath, original, oldTarget, mode: file.mode & 0o777,
+    next: JSON.stringify(manifest, null, 2) + '\n' };
+}
+
+function apply(change, uninstall) {
+  const { dir, modules, linkDir, manifestPath, original, oldTarget, mode, next } = change;
+  const backup = `${manifestPath}.bak-${Date.now()}-${randomUUID()}`;
+  const temp = fs.mkdtempSync(path.join(dir, '.predictions-'));
+  const staged = path.join(temp, 'package.json');
+  const saved = path.join(temp, 'previous');
+  let created = false, moved = false, linked = false;
+  try {
+    fs.writeFileSync(staged, next, { mode, flag: 'wx' });
+    fs.writeFileSync(backup, original, { mode: 0o600, flag: 'wx' });
+    if (!stat(modules)) { fs.mkdirSync(modules); created = true; }
+    if (oldTarget) {
+      fs.renameSync(linkDir, saved);
+      moved = true;
+      if (fs.readlinkSync(saved) !== oldTarget) throw new Error('Plugin link changed during installation');
+    }
+    if (!uninstall) {
+      fs.symlinkSync(root, linkDir, 'dir');
+      linked = true;
+    }
+    if (fs.readFileSync(manifestPath, 'utf8') !== original) throw new Error('Profile changed during installation');
+    fs.renameSync(staged, manifestPath);
+  } catch (error) {
+    if (linked && fs.readlinkSync(linkDir) === root) fs.unlinkSync(linkDir);
+    if (moved && !stat(linkDir)) fs.renameSync(saved, linkDir);
+    if (created) fs.rmdirSync(modules);
+    if (stat(staged)) fs.unlinkSync(staged);
+    fs.rmdirSync(temp);
+    throw error;
+  }
+  if (moved) fs.unlinkSync(saved);
+  fs.rmdirSync(temp);
+  return backup;
 }
 
 export function runInstall(argv = process.argv.slice(2)) {
-  const opts = parseArgs(argv);
-  const dshHome = getDshHome();
-  const profileDir = path.join(dshHome, "profiles", opts.profile);
-  const manifestPath = path.join(profileDir, "package.json");
-
-  if (!fs.existsSync(manifestPath)) {
-    throw new Error(`DeepSeek Harness profile manifest not found: ${manifestPath}`);
-  }
-
-  const manifest = readJson(manifestPath);
-  manifest.dependencies = manifest.dependencies && typeof manifest.dependencies === "object" ? { ...manifest.dependencies } : {};
-  manifest.dsh = manifest.dsh && typeof manifest.dsh === "object" ? { ...manifest.dsh } : {};
-  manifest.dsh.profile = manifest.dsh.profile && typeof manifest.dsh.profile === "object" ? { ...manifest.dsh.profile } : {};
-  const bundles = Array.isArray(manifest.dsh.profile.bundles) ? [...manifest.dsh.profile.bundles] : [];
-
-  const linkDir = path.join(profileDir, "node_modules", PKG_NAME);
-
-  if (opts.uninstall) {
-    delete manifest.dependencies[PKG_NAME];
-    manifest.dsh.profile.bundles = bundles.filter((b) => b !== PKG_NAME);
-    const backup = writeJsonWithBackup(manifestPath, manifest, opts.dryRun);
-    if (opts.dryRun) {
-      console.log(`[dry-run] Would remove link ${linkDir}`);
-    } else if (fs.existsSync(linkDir) || fs.lstatSync(linkDir, { throwIfNoEntry: false })) {
-      fs.rmSync(linkDir, { recursive: true, force: true });
-    }
-    console.log(
-      opts.dryRun
-        ? `[dry-run] Uninstall plan verified for profile "${opts.profile}".`
-        : `Uninstalled ${PKG_NAME} from profile "${opts.profile}" (backup: ${backup}). Restart DeepSeek Harness to apply.`
-    );
-    return { action: "uninstall", profile: opts.profile, manifestPath };
-  }
-
-  manifest.dependencies[PKG_NAME] = `file:${REPO_ROOT}`;
-  if (!bundles.includes(PKG_NAME)) {
-    bundles.push(PKG_NAME);
-  }
-  manifest.dsh.profile.bundles = bundles;
-
-  const backup = writeJsonWithBackup(manifestPath, manifest, opts.dryRun);
-  if (opts.dryRun) {
-    console.log(`[dry-run] Would link ${linkDir} -> ${REPO_ROOT}`);
+  const { profile, dryRun, uninstall } = parseArgs(argv);
+  const change = plan(profile, uninstall);
+  const { manifestPath, linkDir } = change;
+  const action = uninstall ? 'uninstall' : 'install';
+  if (dryRun || (uninstall && !change.oldTarget)) {
+    console.log(`${dryRun ? '[dry-run]' : '[not installed]'} ${action}: ${linkDir}`);
   } else {
-    fs.mkdirSync(path.dirname(linkDir), { recursive: true });
-    if (fs.lstatSync(linkDir, { throwIfNoEntry: false })) {
-      fs.rmSync(linkDir, { recursive: true, force: true });
+    const lock = path.join(change.dir, `.${name}.lock`);
+    fs.mkdirSync(lock);
+    try {
+      const current = plan(profile, uninstall);
+      if (current.original !== change.original || current.oldTarget !== change.oldTarget) throw new Error('Profile changed; retry');
+      const backup = apply(current, uninstall);
+      console.log(`${action}: ${linkDir} (backup: ${backup}). Restart DeepSeek Harness to apply.`);
+    } finally {
+      fs.rmdirSync(lock);
     }
-    fs.symlinkSync(REPO_ROOT, linkDir, "dir");
   }
-
-  console.log(
-    opts.dryRun
-      ? `[dry-run] Install plan verified for profile "${opts.profile}".`
-      : `Installed ${PKG_NAME} into profile "${opts.profile}" (backup: ${backup}). Restart DeepSeek Harness to activate.\nStar / feedback / updates: https://github.com/xuhuawork/dsh-composer-predictions`
-  );
-  return { action: "install", profile: opts.profile, manifestPath, linkDir };
+  return { action, profile, manifestPath, linkDir };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  try {
-    runInstall();
-  } catch (err) {
+  try { runInstall(); } catch (err) {
     console.error(`Error: ${err.message}`);
-    process.exit(1);
+    process.exitCode = 1;
   }
 }

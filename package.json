@@ -1,7 +1,7 @@
 {
   "name": "dsh-composer-predictions",
-  "version": "0.2.5",
-  "description": "Re-engineered for DeepSeek Harness from Shen Xuhua's official Hermes Composer Predictions engine. Zero cache drift, click to edit, never auto-send.",
+  "version": "0.3.0",
+  "description": "Editable next-step suggestions for DeepSeek Harness Desktop and Web. Select multiple prompts without sending.",
   "icon": "./icon.svg",
   "type": "module",
   "license": "MIT",
